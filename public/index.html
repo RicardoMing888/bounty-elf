@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎄 Bounty Elf — deadline elf in an ugly sweater</title>
+<style>
+  /* Ugliest Sweater Award entry: clashing on purpose, usable anyway. */
+  :root { --red:#c1121f; --green:#0b6e2f; --pink:#ff70a6; --gold:#ffd60a; --cream:#fff8e7; }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; font-family:"Comic Sans MS","Chalkboard SE",system-ui,sans-serif; color:#1d1d1d;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,214,10,.25) 0 18px, transparent 18px 36px),
+      repeating-linear-gradient(-45deg, rgba(255,112,166,.22) 0 18px, transparent 18px 36px),
+      linear-gradient(#7f1d1d, #14532d);
+    min-height:100vh; padding:18px;
+  }
+  .sweater {
+    max-width:920px; margin:0 auto; background:var(--cream);
+    border:8px dashed var(--red); outline:6px dotted var(--green); outline-offset:6px;
+    border-radius:28px; padding:22px; box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .lights { display:flex; justify-content:space-between; font-size:22px; letter-spacing:2px; }
+  .lights span { animation:blink 1.1s steps(2,start) infinite; }
+  .lights span:nth-child(even){ animation-delay:.55s; }
+  @keyframes blink { 50% { opacity:.25; filter:saturate(3); } }
+  @media (prefers-reduced-motion: reduce){ .lights span{ animation:none; } }
+  h1 { text-align:center; margin:.2em 0 0; font-size:clamp(30px,6vw,52px); color:var(--red);
+       text-shadow:3px 3px 0 var(--gold), -2px -2px 0 var(--pink); transform:rotate(-1.2deg); }
+  .sub { text-align:center; font-weight:700; color:var(--green); }
+  .verdict { background:var(--gold); border:4px solid #1d1d1d; border-radius:14px;
+             padding:12px 16px; font-size:19px; font-weight:700; transform:rotate(.4deg); }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin:14px 0; }
+  .stat { flex:1 1 150px; text-align:center; border:3px solid #1d1d1d; border-radius:14px; padding:10px; background:#fff; }
+  .stat b { display:block; font-size:26px; }
+  .stat:nth-child(1){ background:#ffe5ec; } .stat:nth-child(2){ background:#d8f3dc; }
+  .stat:nth-child(3){ background:#fff3b0; } .stat:nth-child(4){ background:#caf0f8; }
+  h2 { color:var(--green); border-bottom:5px wavy var(--pink); padding-bottom:4px; }
+  .task { background:#fff; border:3px solid var(--green); border-left:14px solid var(--red);
+          border-radius:12px; padding:10px 14px; margin:10px 0; }
+  .task.overdue { border-color:var(--red); background:#ffe5e5; }
+  .task .meta { font-size:14px; opacity:.85; }
+  .task .why { font-size:14px; color:#444; }
+  .badge { display:inline-block; background:var(--red); color:#fff; border-radius:999px;
+           padding:1px 10px; font-size:13px; font-weight:700; }
+  .badge.stop { background:#6a040f; } .badge.mock { background:#555; } .badge.live { background:var(--green); }
+  button { font:inherit; font-weight:700; cursor:pointer; border:3px solid #1d1d1d; border-radius:999px;
+           padding:7px 16px; background:var(--pink); color:#1d1d1d; }
+  button:hover { filter:brightness(1.08); } button:active { transform:translateY(1px); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:12px 0; }
+  input[type=text] { flex:1 1 320px; font:inherit; padding:10px 14px; border:3px dashed var(--green);
+                     border-radius:12px; background:#fff; }
+  #msg { white-space:pre-wrap; background:#1d1d1d; color:#b7ffb7; border-radius:12px;
+         padding:12px 16px; font-family:ui-monospace,monospace; font-size:14px; display:none; }
+  footer { text-align:center; font-size:14px; margin-top:18px; }
+  .reindeer { text-align:center; font-size:34px; letter-spacing:10px; }
+</style>
+</head>
+<body>
+<main class="sweater">
+  <div class="lights" aria-hidden="true"><span>🔴</span><span>🟢</span><span>🟡</span><span>🔵</span><span>🟣</span><span>🔴</span><span>🟢</span><span>🟡</span><span>🔵</span><span>🟣</span></div>
+  <h1>🎄 BOUNTY ELF 🧝</h1>
+  <p class="sub">Your deadline-watching personal agent, knitted into the ugliest sweater on Fly.io Sprites.</p>
+  <div class="reindeer" aria-hidden="true">🦌🎁⛄🎅🧦</div>
+
+  <p class="verdict" id="verdict">Waking the elf…</p>
+  <div class="stats">
+    <div class="stat"><b id="st-open">–</b>open deadlines</div>
+    <div class="stat"><b id="st-overdue">–</b>overdue 🚨</div>
+    <div class="stat"><b id="st-prize">–</b>prize at stake (7d)</div>
+    <div class="stat"><b id="st-done">–</b>done ✅</div>
+  </div>
+
+  <div class="row">
+    <span>Box connector <span class="badge mock" id="box-badge">…</span></span>
+    <span>Deepgram connector <span class="badge mock" id="dg-badge">…</span></span>
+  </div>
+  <div class="row">
+    <button id="btn-box" type="button">📦 File daily brief to Box</button>
+    <button id="btn-speak" type="button">🔊 Elf, read my top 3</button>
+    <a href="/api/brief.md"><button type="button">📜 View brief (.md)</button></a>
+  </div>
+  <p id="msg" role="status"></p>
+
+  <h2>🎯 Focus top 3</h2>
+  <div id="top3"></div>
+
+  <h2>➕ Quick-add a deadline</h2>
+  <form class="row" id="quick-form">
+    <input type="text" id="quick-text" maxlength="200"
+      placeholder="e.g. Submit Hack-mas entry by 2027-01-01 prize $2500 effort 2h" required>
+    <button type="submit">Add it, elf!</button>
+  </form>
+
+  <h2>🧦 All open deadlines (elf-ranked)</h2>
+  <div id="all"></div>
+
+  <footer>Keys never enter the Sprite: Box &amp; Deepgram are called through Sprites connectors.
+  Mock badges mean no gateway URL is configured yet — nothing is faked as live.</footer>
+  <div class="lights" aria-hidden="true"><span>🟣</span><span>🔵</span><span>🟡</span><span>🟢</span><span>🔴</span><span>🟣</span><span>🔵</span><span>🟡</span><span>🟢</span><span>🔴</span></div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function showMsg(text) { const m = $('msg'); m.style.display = 'block'; m.textContent = text; }
+
+function taskHtml(t) {
+  const overdue = t.hoursLeft < 0;
+  return `<article class="task${overdue ? ' overdue' : ''}">
+    <strong>${esc(t.title)}</strong>
+    ${overdue ? '<span class="badge">OVERDUE</span>' : ''}
+    ${t.hardStop ? `<span class="badge stop">🛑 ${esc(t.hardStop)}</span>` : ''}
+    <div class="meta">due ${esc(t.dueAt.slice(0,16).replace('T',' '))}
+      ${t.prizeUsd ? '· $' + Number(t.prizeUsd).toLocaleString() : ''}
+      ${t.effortHours ? '· ~' + esc(t.effortHours) + 'h' : ''}
+      · elf score ${esc(t.score)}</div>
+    <div class="why">why: ${esc((t.reasons || []).join('; '))}</div>
+    <button type="button" data-done="${esc(t.id)}">✅ Done</button>
+  </article>`;
+}
+
+async function refresh() {
+  const [plan, conn] = await Promise.all([
+    fetch('/api/plan').then(r => r.json()),
+    fetch('/api/connectors').then(r => r.json()),
+  ]);
+  $('verdict').textContent = '🧝 ' + plan.verdict;
+  $('st-open').textContent = plan.openCount;
+  $('st-overdue').textContent = plan.overdue.length;
+  $('st-prize').textContent = '$' + plan.prizeAtStake7d.toLocaleString();
+  $('st-done').textContent = plan.doneCount;
+  $('top3').innerHTML = plan.focusTop3.map(taskHtml).join('') || '<p>Nothing. Knitting time. 🧶</p>';
+  $('all').innerHTML = plan.allOpen.map(taskHtml).join('') || '<p>All clear.</p>';
+  for (const [id, c] of [['box-badge', conn.box], ['dg-badge', conn.deepgram]]) {
+    const b = $(id);
+    b.textContent = c.mode === 'gateway' ? 'LIVE via gateway' : 'MOCK (local)';
+    b.className = 'badge ' + (c.mode === 'gateway' ? 'live' : 'mock');
+    b.title = c.note;
+  }
+  document.querySelectorAll('[data-done]').forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      await fetch(`/api/tasks/${btn.dataset.done}/done`, { method: 'POST' });
+      refresh();
+    }));
+}
+
+$('quick-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = $('quick-text').value.trim();
+  const res = await fetch('/api/tasks/quick', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text }),
+  });
+  const data = await res.json();
+  showMsg(res.ok
+    ? `Added: ${data.title} (due ${data.dueAt.slice(0,10)}${data.assumedDue ? ', date assumed +3d' : ''})`
+    : 'Elf confused: ' + data.error);
+  if (res.ok) { $('quick-text').value = ''; refresh(); }
+});
+
+$('btn-box').addEventListener('click', async () => {
+  showMsg('Filing brief to Box…');
+  const res = await fetch('/api/box/sync', { method: 'POST' });
+  const data = await res.json();
+  showMsg((data.mock ? '🟡 ' : '🟢 ') + (data.message || data.error));
+});
+
+$('btn-speak').addEventListener('click', async () => {
+  showMsg('Asking the elf to speak…');
+  const res = await fetch('/api/deepgram/speak', { method: 'POST' });
+  if ((res.headers.get('content-type') || '').includes('json')) {
+    const data = await res.json();
+    showMsg('🟡 ' + data.message + '\n\n“' + data.text + '”');
+    if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance(data.text));
+  } else {
+    const blob = await res.blob();
+    new Audio(URL.createObjectURL(blob)).play();
+    showMsg('🟢 Deepgram Aura is reading your top 3 (via Sprites connector).');
+  }
+});
+
+refresh().catch((e) => showMsg('Elf failed to wake: ' + e.message));
+</script>
+</body>
+</html>
